@@ -1,0 +1,166 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// User model
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  username  String     @unique
+  password  String
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  memories  Memory[]
+  projects  Project[]
+  footprintScans FootprintScan[]
+  notes     MemoryNote[]
+}
+
+// Memory model - represents a captured page/content
+model Memory {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Content
+  title       String
+  url         String
+  source      String? // e.g., "web", "email", "twitter"
+  content     String  @db.Text // Full text content
+  summary     String? @db.Text // AI-generated summary
+  
+  // Metadata
+  metadata    Json? // Flexible metadata storage
+  
+  // AI/Search
+  embedding   Vector(1536)? // OpenAI embedding (text-embedding-3-small)
+  entities    String[]? // Extracted entities
+  topics      String[]? // Extracted topics/tags
+  
+  // Timestamps
+  capturedAt  DateTime @default(now())
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relations
+  projectMemories ProjectMemory[]
+  notes MemoryNote[]
+  
+  @@index([userId, createdAt])
+  @@index([userId, capturedAt])
+  @@fulltext([title, content]) // For full-text search
+}
+
+// Project model - research project/collection
+model Project {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  name      String
+  description String? @db.Text
+  status    String   @default("active") // active, archived, completed
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  // Relations
+  projectMemories ProjectMemory[]
+  
+  @@index([userId])
+}
+
+// Junction table for Project-Memory relationship
+model ProjectMemory {
+  id        String   @id @default(cuid())
+  projectId String
+  project   Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  
+  addedAt   DateTime @default(now())
+  
+  @@unique([projectId, memoryId])
+  @@index([projectId])
+  @@index([memoryId])
+}
+
+// Memory Note model - user annotations
+model MemoryNote {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  memoryId  String
+  memory    Memory   @relation(fields: [memoryId], references: [id], onDelete: Cascade)
+  
+  content   String   @db.Text
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([userId, memoryId])
+}
+
+// Footprint Scan model
+model FootprintScan {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Scan info
+  searchIdentifiers String[] // usernames, emails, domains
+  status    String   @default("pending") // pending, running, completed, failed
+  
+  // Results summary
+  totalFindings Int @default(0)
+  riskScore     Int? // Overall risk score (0-100)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  completedAt DateTime?
+  
+  // Relations
+  findings FootprintFinding[]
+  
+  @@index([userId, createdAt])
+}
+
+// Footprint Finding model - individual result
+model FootprintFinding {
+  id        String   @id @default(cuid())
+  scanId    String
+  scan      FootprintScan @relation(fields: [scanId], references: [id], onDelete: Cascade)
+  
+  // Finding info
+  category  String   // accounts, mentions, social, websites, exposure, history
+  title     String
+  description String? @db.Text
+  url       String?
+  source    String   // where it was found
+  
+  // Classification
+  matchConfidence String? // confirmed, possible, unrelated
+  riskLevel String   @default("low") // low, medium, high
+  
+  // Metadata
+  metadata  Json?
+  
+  // User management
+  status    String   @default("new") // new, resolved, monitoring, accepted, false-positive
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@index([scanId])
+  @@index([category])
+  @@index([status])
+}
