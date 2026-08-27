@@ -1,0 +1,19 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  @apply border-trace-200;
+}
+
+body {
+  @apply bg-trace-50 text-trace-900;
+}
+
+a {
+  @apply text-trace-600 hover:text-trace-700 transition-colors;
+}
+
+button {
+  @apply transition-colors duration-200;
+}
