@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="popup-container">
+      <div class="popup-header">
+        <h1>TRACE</h1>
+        <p class="subtitle">Remember this</p>
+      </div>
+
+      <div class="popup-content">
+        <div id="auth-status" class="status-message"></div>
+
+        <button id="save-btn" class="btn btn-primary">
+          <span class="icon">✓</span> Save to Memory
+        </button>
+
+        <button id="note-btn" class="btn btn-secondary">
+          <span class="icon">+</span> Add Note
+        </button>
+
+        <a href="http://localhost:3000/dashboard" class="btn btn-tertiary" target="_blank">
+          <span class="icon">→</span> Open Dashboard
+        </a>
+      </div>
+
+      <div class="popup-footer">
+        <a href="http://localhost:3000/settings" target="_blank" class="settings-link">
+          Settings
+        </a>
+      </div>
+    </div>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

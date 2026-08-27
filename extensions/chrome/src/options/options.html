@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TRACE Settings</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div id="options-container">
+      <h1>TRACE Extension Settings</h1>
+
+      <div class="section">
+        <h2>Authentication</h2>
+        <button id="logout-btn" class="btn btn-primary">Log Out</button>
+      </div>
+
+      <div class="section">
+        <h2>Capture Settings</h2>
+        <label class="checkbox-label">
+          <input type="checkbox" id="auto-capture" />
+          Enable automatic capture (experimental)
+        </label>
+      </div>
+
+      <div class="section">
+        <h2>Privacy</h2>
+        <p>Your data is encrypted and stored locally on your device before being sent to TRACE servers.</p>
+        <a href="http://localhost:3000/settings/privacy" target="_blank" class="link">
+          View full privacy policy →
+        </a>
+      </div>
+
+      <div class="status-message" id="status"></div>
+    </div>
+
+    <script src="options.js"></script>
+  </body>
+</html>
